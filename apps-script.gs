@@ -102,6 +102,7 @@ function buildDataJson() {
     region: CONFIG.DEFAULT_REGION,
     district: CONFIG.DEFAULT_DISTRICT,
     schoolType: CONFIG.DEFAULT_SCHOOL_TYPE,
+    maintenance: { enabled: false, title: '', message: '', expected: '', showArchive: false },
     lastUpdated: Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd')
   };
 
@@ -113,6 +114,19 @@ function buildDataJson() {
       if (row[0] === 'region')    meta.region    = row[1] || meta.region;
       if (row[0] === 'district')  meta.district  = row[1] || meta.district;
       if (row[0] === 'schoolType') meta.schoolType = row[1] || meta.schoolType;
+
+      // ── 점검/준비중 화면 설정 (META 시트에서 제어) ──
+      if (row[0] === 'maintenance') {
+        const on = String(row[1]).trim().toUpperCase();
+        meta.maintenance.enabled = (on === 'ON' || on === 'TRUE' || on === 'Y');
+      }
+      if (row[0] === 'maintenanceTitle')    meta.maintenance.title    = String(row[1]).trim();
+      if (row[0] === 'maintenanceMessage')  meta.maintenance.message  = String(row[1]).trim();
+      if (row[0] === 'maintenanceExpected') meta.maintenance.expected = String(row[1]).trim();
+      if (row[0] === 'maintenanceShowArchive') {
+        const a = String(row[1]).trim().toUpperCase();
+        meta.maintenance.showArchive = (a === 'ON' || a === 'TRUE' || a === 'Y');
+      }
     });
   }
 

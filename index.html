@@ -459,6 +459,59 @@ body {
   to   { opacity: 1; transform: translateY(0); }
 }
 .animate-in { animation: fadeUp 0.28s ease both; }
+
+/* ── MAINTENANCE (점검/준비중 화면) ── */
+.maint {
+  display: none;
+  text-align: center;
+  padding: 48px 24px 24px;
+}
+.maint-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--card-radius);
+  padding: 36px 24px 32px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.maint-icon { font-size: 3rem; margin-bottom: 14px; }
+.maint-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.35;
+  margin-bottom: 10px;
+  word-break: keep-all;
+}
+.maint-msg {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+.maint-badge {
+  display: inline-block;
+  background: var(--pill-bg);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 20px;
+  margin-top: 18px;
+}
+.maint-archive-btn {
+  margin-top: 20px;
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: var(--font);
+  cursor: pointer;
+  min-height: 46px;
+}
 </style>
 </head>
 <body>
@@ -471,6 +524,17 @@ body {
     <path d="M0 0 C60 28 130 28 195 14 C260 0 330 0 390 14 L390 28 L0 28 Z" fill="#F5F3EE"/>
   </svg>
 </header>
+
+<!-- 점검/준비중 화면 -->
+<div class="maint" id="maintScreen">
+  <div class="maint-card">
+    <div class="maint-icon">🛠️</div>
+    <div class="maint-title" id="maintTitle"></div>
+    <div class="maint-msg" id="maintMsg"></div>
+    <div class="maint-badge" id="maintBadge" style="display:none"></div>
+    <div><button class="maint-archive-btn" id="maintArchiveBtn" style="display:none" onclick="openArchive()">지난 학년도 기록 보기</button></div>
+  </div>
+</div>
 
 <!-- 로딩 상태 -->
 <div class="loading" id="loadingState">
@@ -552,7 +616,37 @@ async function loadData() {
   }
 }
 
-function init() {
+// ── 점검/준비중 화면 ──
+function showMaintenance(m) {
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('mainContent').style.display = 'none';
+  document.getElementById('headerTag').textContent = '준비 중';
+  document.getElementById('headerSub').textContent =
+    `${DB.meta.district || ''} · ${DB.meta.schoolType || '중학교'} 교과서 채택 현황`;
+  document.getElementById('maintTitle').textContent =
+    m.title || '교과서 목록을 준비 중입니다';
+  document.getElementById('maintMsg').textContent =
+    m.message || '채택 확정 후 업데이트될 예정입니다.\n잠시만 기다려 주세요.';
+  if (m.expected) {
+    const b = document.getElementById('maintBadge');
+    b.textContent = '공개 예정: ' + m.expected;
+    b.style.display = 'inline-block';
+  }
+  if (m.showArchive) {
+    document.getElementById('maintArchiveBtn').style.display = 'inline-block';
+  }
+  document.getElementById('maintScreen').style.display = 'block';
+  document.getElementById('footerText').textContent =
+    `${DB.meta.region || ''} 중학교 교과서 채택 현황`;
+}
+function openArchive() {
+  document.getElementById('maintScreen').style.display = 'none';
+  init(true);   // 점검 화면을 건너뛰고 지난 기록 열기
+}
+
+function init(skipMaintenance) {
+  const m = DB.meta && DB.meta.maintenance;
+  if (!skipMaintenance && m && m.enabled) { showMaintenance(m); return; }
   document.getElementById('loadingState').style.display = 'none';
   document.getElementById('mainContent').style.display = 'block';
 
